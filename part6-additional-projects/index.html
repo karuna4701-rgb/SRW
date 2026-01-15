@@ -1,0 +1,338 @@
+﻿<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Part 6 - เพิ่มเติมโครงการ Thai Waterplan</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <a href="../part5-waterplan-review/index.html" class="nav-tab">
+                <i class="fas fa-clipboard-check"></i>
+                <span>Part 5: ตรวจสอบทบทวนโครงการ</span>
+            </a>
+            <a href="index.html" class="nav-tab active">
+                <i class="fas fa-plus-circle"></i>
+                <span>Part 6: เพิ่มเติมโครงการ</span>
+            </a>
+            <a href="../part7-project-prioritization/index.html" class="nav-tab">
+                <i class="fas fa-sort-amount-down"></i>
+                <span>Part 7: จัดลำดับความสำคัญ</span>
+            </a>
+        </nav>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-water"></i>
+                    <span>Thai Waterplan และ โครงการเพิ่มเติม</span>
+                </div>
+                <h1>Part 6: เพิ่มเติมโครงการ</h1>
+                <p class="subtitle">เสนอโครงการเพิ่มเติมนอกเหนือจากที่มีใน Thai Waterplan</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Info Section -->
+            <section class="section info-section">
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <strong>คำแนะนำ:</strong>
+                        โครงการที่เสนอเพิ่มเติมต้องสอดคล้องกับสภาพปัญหาและแนวทางแก้ไขที่ได้ให้ข้อมูลไว้ใน Part 4
+                        อาจเป็นโครงการที่มีอยู่เดิมที่ชำรุดเสียหาย หรือโครงการใหม่ที่ต้องการ
+                    </div>
+                </div>
+            </section>
+
+            <!-- Location Selector -->
+            <section class="section location-section">
+                <div class="section-header">
+                    <div class="step-badge">1</div>
+                    <h2>เลือกพื้นที่ อปท. รับผิดชอบ</h2>
+                </div>
+                <div class="location-selectors">
+                    <div class="selector-group">
+                        <label><i class="fas fa-map-marker-alt"></i> จังหวัด</label>
+                        <select id="province-select" class="select-input">
+                            <option value="">-- เลือก --</option>
+                        </select>
+                    </div>
+                    <div class="selector-group">
+                        <label><i class="fas fa-city"></i> อำเภอ</label>
+                        <select id="amphoe-select" class="select-input" disabled>
+                            <option value="">-- เลือก --</option>
+                        </select>
+                    </div>
+                    <div class="selector-group">
+                        <label><i class="fas fa-home"></i> ตำบล</label>
+                        <select id="tambon-select" class="select-input" disabled>
+                            <option value="">-- เลือก --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="obt-name-group">
+                    <label><i class="fas fa-building"></i> ชื่อ อปท.</label>
+                    <input type="text" id="obt-name" class="text-input" placeholder="-- เลือก --">
+                </div>
+            </section>
+
+            <!-- Projects Section -->
+            <section id="projects-section" class="section projects-section">
+                <div class="section-header">
+                    <div class="step-badge">2</div>
+                    <h2>รายการโครงการที่เสนอเพิ่มเติม</h2>
+                    <span class="project-count" id="project-count">0 โครงการ</span>
+                </div>
+
+                <div id="projects-container">
+                    <!-- Dynamic project forms will be added here -->
+                </div>
+
+                <button id="add-project-btn" class="btn btn-success btn-add">
+                    <i class="fas fa-plus"></i> เพิ่มโครงการ
+                </button>
+            </section>
+
+            <!-- Save Section -->
+            <section id="save-section" class="section save-section">
+                <div class="section-header">
+                    <div class="step-badge">3</div>
+                    <h2>บันทึกและดำเนินการต่อ</h2>
+                </div>
+                <div class="action-buttons">
+                    <button id="back-btn" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> กลับแก้ไขหน้าก่อนหน้า
+                    </button>
+                    <button id="save-btn" class="btn btn-success">
+                        <i class="fas fa-save"></i> บันทึกข้อมูล
+                    </button>
+                    <button id="next-btn" class="btn btn-primary" disabled>
+                        <i class="fas fa-arrow-right"></i> ไปหน้าถัดไป
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Map Modal -->
+        <div id="map-modal" class="modal hidden">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h3><i class="fas fa-map-marked-alt"></i> เลือกพิกัดโครงการ</h3>
+                    <button class="close-btn" id="close-map-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="map-instructions">
+                        <i class="fas fa-info-circle"></i>
+                        <span>คลิกบนแผนที่เพื่อเลือกตำแหน่งโครงการ</span>
+                    </div>
+                    <div id="map-container" style="height: 400px;"></div>
+                    <div class="selected-coords">
+                        <span>พิกัดที่เลือก:</span>
+                        <strong style="color: #38bdf8;">Lat: <span id="selected-lat">-</span></strong>
+                        <strong style="color: #22c55e; margin-left: 20px;">Long: <span
+                                id="selected-lng">-</span></strong>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="cancel-map-btn" class="btn btn-secondary">ยกเลิก</button>
+                    <button id="apply-coord-btn" class="btn btn-primary">
+                        <i class="fas fa-map-marker-alt"></i> ใช้พิกัดนี้
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Modal -->
+        <div id="success-modal" class="modal hidden">
+            <div class="modal-content modal-small">
+                <div class="success-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h3>บันทึกสำเร็จ!</h3>
+                <p>ข้อมูลโครงการเพิ่มเติมถูกบันทึกเรียบร้อยแล้ว</p>
+                <p class="sheet-name">Tab: <strong id="saved-sheet-name"></strong></p>
+                <button id="close-success-btn" class="btn btn-primary">ตกลง</button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>&copy; 2026 Thai Waterplan Management System</p>
+        </footer>
+    </div>
+
+    <!-- Project Template -->
+    <template id="project-template">
+        <div class="project-card" data-project-id="">
+            <div class="project-card-header">
+                <h4><i class="fas fa-project-diagram"></i> โครงการที่ <span class="project-number">1</span></h4>
+                <button class="btn btn-danger btn-icon delete-project-btn" title="ลบโครงการ">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+            <div class="project-card-body">
+                <!-- Row 1: Project Name & Type -->
+                <!-- Row 1: Project Name & Type & Status -->
+                <div class="form-row" style="grid-template-columns: 2fr 1fr 1fr;">
+                    <div class="form-group flex-2">
+                        <label><i class="fas fa-file-alt"></i> ชื่อโครงการ <span class="required">*</span></label>
+                        <input type="text" class="text-input project-name" placeholder="กรอกชื่อโครงการ">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-folder"></i> ประเภทโครงการ <span class="required">*</span></label>
+                        <select class="select-input project-type">
+                            <option value="">-- เลือกประเภท --</option>
+                            <option value="ขุดลอก">ขุดลอกคลอง/แหล่งน้ำ</option>
+                            <option value="เขื่อนป้องกันตลิ่ง">เขื่อนป้องกันตลิ่ง</option>
+                            <option value="อ่างเก็บน้ำ">อ่างเก็บน้ำ</option>
+                            <option value="ฝาย">ฝาย/ทำนบ</option>
+                            <option value="สถานีสูบน้ำ">สถานีสูบน้ำ</option>
+                            <option value="ระบบประปา">ระบบประปา</option>
+                            <option value="ระบบระบายน้ำ">ระบบระบายน้ำ</option>
+                            <option value="อื่นๆ">อื่นๆ</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-tasks"></i> สถานะ <span class="required">*</span></label>
+                        <select class="select-input project-status">
+                            <option value="">-- เลือกสถานะ --</option>
+                            <option value="ดำเนินการแล้ว">ดำเนินการแล้ว</option>
+                            <option value="อยู่ระหว่างดำเนินการ">อยู่ระหว่างดำเนินการ</option>
+                            <option value="ได้รับงบประมาณแล้วรอดำเนินการ">ได้รับงบประมาณแล้วรอดำเนินการ</option>
+                            <option value="ยังไม่ได้ดำเนินการ">ยังไม่ได้ดำเนินการ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Row 2: Location -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-home"></i> ชื่อหมู่บ้าน</label>
+                        <input type="text" class="text-input village-name" placeholder="เช่น บ้านหนองน้ำ">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-hashtag"></i> หมู่ที่</label>
+                        <input type="text" class="text-input moo" placeholder="เช่น 5">
+                    </div>
+                </div>
+
+                <!-- Row 3: Coordinates -->
+                <div class="form-group coordinates-group">
+                    <label><i class="fas fa-map-pin"></i> พิกัดที่ตั้งโครงการ <span class="required">*</span></label>
+                    <div class="coordinates-row">
+                        <div class="coord-input">
+                            <label>Latitude</label>
+                            <input type="text" class="text-input project-lat" placeholder="16.8234" readonly>
+                        </div>
+                        <div class="coord-input">
+                            <label>Longitude</label>
+                            <input type="text" class="text-input project-lng" placeholder="98.6543" readonly>
+                        </div>
+                        <button type="button" class="btn btn-primary select-coord-btn">
+                            <i class="fas fa-crosshairs"></i> เลือกจากแผนที่
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Row 4: Project Details -->
+                <div class="form-row details-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-road"></i> ระยะขุดลอก (กม.)</label>
+                        <input type="number" class="text-input dredging-distance" placeholder="0" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-shield-alt"></i> ระยะเขื่อน (ม.)</label>
+                        <input type="number" class="text-input embankment-length" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-users"></i> ครัวเรือนรับประโยชน์</label>
+                        <input type="number" class="text-input households" placeholder="0">
+                    </div>
+                </div>
+
+                <div class="form-row details-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-vector-square"></i> พื้นที่รับประโยชน์ (ไร่)</label>
+                        <input type="number" class="text-input benefit-area" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-database"></i> ความจุเพิ่มขึ้น (ลบ.ม.)</label>
+                        <input type="number" class="text-input storage-capacity" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-coins"></i> งบประมาณ (ล้านบาท) <span class="required">*</span></label>
+                        <input type="number" class="text-input budget" placeholder="0" step="0.01">
+                    </div>
+                </div>
+
+                <!-- Row 5: Readiness Assessment -->
+                <div class="readiness-section">
+                    <label><i class="fas fa-clipboard-check"></i> ข้อพิจารณาความพร้อม</label>
+
+                    <div class="readiness-item">
+                        <span class="readiness-label">กระทบที่ดิน/ทรัพย์สิน:</span>
+                        <div class="toggle-group">
+                            <label class="toggle-label">
+                                <input type="radio" name="land-impact-{id}" value="yes">
+                                <span class="toggle-btn toggle-warning">ใช่ ต้องเวนคืน/ชดเชย</span>
+                            </label>
+                            <label class="toggle-label">
+                                <input type="radio" name="land-impact-{id}" value="no">
+                                <span class="toggle-btn toggle-success">ไม่กระทบ</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="readiness-item">
+                        <span class="readiness-label">พื้นที่เขตอนุรักษ์:</span>
+                        <div class="toggle-group">
+                            <label class="toggle-label">
+                                <input type="radio" name="conservation-{id}" value="yes">
+                                <span class="toggle-btn toggle-warning">อยู่ในพื้นที่อนุรักษ์</span>
+                            </label>
+                            <label class="toggle-label">
+                                <input type="radio" name="conservation-{id}" value="no">
+                                <span class="toggle-btn toggle-success">ไม่อยู่</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="readiness-item">
+                        <span class="readiness-label">ความพร้อมพื้นที่:</span>
+                        <div class="toggle-group">
+                            <label class="toggle-label">
+                                <input type="radio" name="area-ready-{id}" value="yes">
+                                <span class="toggle-btn toggle-success">พร้อม</span>
+                            </label>
+                            <label class="toggle-label">
+                                <input type="radio" name="area-ready-{id}" value="no" class="area-ready-no">
+                                <span class="toggle-btn toggle-warning">ยังไม่พร้อม</span>
+                            </label>
+                        </div>
+                        <div class="obstacle-group hidden">
+                            <label>ระบุอุปสรรค:</label>
+                            <textarea class="text-input obstacle"
+                                placeholder="กรุณาระบุอุปสรรคหรือข้อติดขัด..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>

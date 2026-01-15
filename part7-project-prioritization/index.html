@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดลำดับความสำคัญ - Thai Waterplan</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <a href="../part5-waterplan-review/index.html" class="nav-tab">
+                <i class="fas fa-clipboard-check"></i>
+                <span>Part 5: ตรวจสอบทบทวนโครงการ</span>
+            </a>
+            <a href="../part6-additional-projects/index.html" class="nav-tab">
+                <i class="fas fa-plus-circle"></i>
+                <span>Part 6: เพิ่มเติมโครงการ</span>
+            </a>
+            <a href="index.html" class="nav-tab active">
+                <i class="fas fa-sort-amount-down"></i>
+                <span>Part 7: จัดลำดับความสำคัญ</span>
+            </a>
+        </nav>
+
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-water"></i>
+                    <span>Thai Waterplan และ โครงการเพิ่มเติม</span>
+                </div>
+                <h1>จัดลำดับความสำคัญและความเร่งด่วน</h1>
+                <p class="subtitle">กำหนดลำดับความสำคัญและแผนงานระยะเวลาของโครงการทั้งหมดในพื้นที่</p>
+        </header>
+
+        <main>
+            <!-- Location Selector (Read-only for Part 7) -->
+            <section class="section location-section">
+                <div class="section-header">
+                    <div class="step-badge">1</div>
+                    <h2>เลือกพื้นที่ อปท. รับผิดชอบ</h2>
+                </div>
+                <div class="location-selectors">
+                    <div class="selector-group">
+                        <label><i class="fas fa-map-marker-alt"></i> จังหวัด</label>
+                        <select id="province-select" class="select-input" disabled>
+                            <option value="">-- เลือก --</option>
+                        </select>
+                    </div>
+                    <div class="selector-group">
+                        <label><i class="fas fa-city"></i> อำเภอ</label>
+                        <select id="amphoe-select" class="select-input" disabled>
+                            <option value="">-- เลือก --</option>
+                        </select>
+                    </div>
+                    <div class="selector-group">
+                        <label><i class="fas fa-home"></i> ตำบล</label>
+                        <select id="tambon-select" class="select-input" disabled>
+                            <option value="">-- เลือก --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="obt-name-group">
+                    <label><i class="fas fa-building"></i> ชื่อ อปท.</label>
+                    <input type="text" id="obt-name" class="text-input" placeholder="-- เลือก --" readonly>
+                </div>
+            </section>
+            <!-- Project List -->
+            <section class="section">
+                <div class="section-header">
+                    <div class="step-badge">2</div>
+                    <h2>รายชื่อโครงการทั้งหมด</h2>
+                    <span id="project-count" class="project-count">0 โครงการ</span>
+                </div>
+
+                <div class="info-notice">
+                    <i class="fas fa-info-circle"></i>
+                    <span>กรุณาใส่หมายเลขลำดับความสำคัญ (1, 2, 3...) และเลือกแผนงานระยะเวลาสำหรับแต่ละโครงการ
+                        (รวมโครงการเดิมและโครงการที่เพิ่มเติม)</span>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table" id="priority-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th>ชื่อโครงการ</th>
+                                <th>สถานะ</th>
+                                <th>จังหวัด</th>
+                                <th>อำเภอ</th>
+                                <th>ตำบล</th>
+                                <th>หมู่ที่</th>
+                                <th>หมู่บ้าน</th>
+                                <th style="width: 100px; text-align: center;">ลำดับความสำคัญ</th>
+                                <th style="width: 200px;">แผนงานระยะเวลา</th>
+                            </tr>
+                        </thead>
+                        <tbody id="projects-tbody">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Save Section -->
+            <section class="section save-section">
+                <div class="section-header">
+                    <div class="step-badge">3</div>
+                    <h2>บันทึกข้อมูล</h2>
+                </div>
+                <div style="text-align: right;">
+                    <p style="margin-bottom: 10px; color: var(--text-secondary);">เมื่อบันทึกแล้ว
+                        ข้อมูลจะถูกส่งไปยังระบบเพื่อนำไปประมวลผลต่อ</p>
+                    <button id="save-btn" class="btn btn-primary">
+                        <i class="fas fa-save"></i> บันทึกผลการจัดลำดับ
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Loading -->
+        <div id="loading-indicator" class="modal hidden" style="background: rgba(0,0,0,0.7); z-index: 2000;">
+            <div style="text-align: center; color: white;">
+                <i class="fas fa-circle-notch fa-spin" style="font-size: 3rem; margin-bottom: 20px;"></i>
+                <p>กำลังประมวลผลข้อมูล...</p>
+            </div>
+        </div>
+
+        <!-- Success Modal -->
+        <div id="success-modal" class="modal hidden">
+            <div class="modal-content modal-small">
+                <div style="padding: 40px;">
+                    <i class="fas fa-check-circle"
+                        style="font-size: 4rem; color: var(--success-color); margin-bottom: 20px;"></i>
+                    <h3 style="margin-bottom: 10px;">บันทึกข้อมูลสำเร็จ</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 20px;">บันทึกข้อมูลการจัดลำดับเรียบร้อยแล้ว
+                    </p>
+                    <p style="background: var(--bg-tertiary); padding: 10px; border-radius: var(--radius-sm); font-family: monospace; margin-bottom: 20px;"
+                        id="saved-sheet-name">-</p>
+                    <button id="close-success-btn" class="btn btn-primary">ตกลง</button>
+                    <button onclick="window.location.href='../part5-waterplan-review/index.html'"
+                        class="btn btn-secondary"
+                        style="margin-top:10px; display:block; width:100%;">กลับหน้าแรก</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
